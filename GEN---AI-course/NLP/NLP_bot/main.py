@@ -7,13 +7,17 @@ import tensorflow as tf
 import nltk
 from nltk.stem import WordNetLemmatizer
 
+import os
+
 lemmatizer = WordNetLemmatizer()
 
-intents = json.loads(
-    open(
-        r"D:\ASLI\Downloads\create_chatbot_using_python-main\create_chatbot_using_python-main\intents.json"
-    ).read()
-)
+current_dir = os.path.dirname(os.path.abspath(__file__))
+intents_path = os.path.join(current_dir, "Data", "intents.json")
+if not os.path.exists(intents_path):
+    intents_path = os.path.join(current_dir, "intents.json")
+
+with open(intents_path, "r", encoding="utf-8") as f:
+    intents = json.load(f)
 
 words = []
 classes = []

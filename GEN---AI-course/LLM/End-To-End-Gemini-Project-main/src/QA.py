@@ -14,8 +14,10 @@ from IPython.display import display
 from IPython.display import Markdown
 
 
-os.environ["GOOGLE_API_KEY"] = "your API key"
-genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
+# Load API key safely from environment variable
+api_key = os.getenv("GOOGLE_API_KEY", "")
+if api_key and api_key != "your API key":
+    genai.configure(api_key=api_key)
 ## Function to load OpenAI model and get respones
 model = genai.GenerativeModel("gemini-pro")
 chat = model.start_chat(history=[])

@@ -10,18 +10,28 @@ from dotenv import load_dotenv
 
 load_dotenv()  # take environment variables from .env (especially openai api key)
 
-# Create Google Palm LLM model
-llm = GooglePalm(google_api_key=os.environ["GOOGLE_API_KEY"], temperature=0.1)
-# # Initialize instructor embeddings using the Hugging Face model
-instructor_embeddings = HuggingFaceInstructEmbeddings(
-    model_name="hkunlp/instructor-large"
-)
-vectordb_file_path = "faiss_index"
+# Create Google Palm LLM model if key exists
+google_api_key = os.getenv("GOOGLE_API_KEY", "")
+llm = GooglePalm(google_api_key=google_api_key, temperature=0.1) if google_api_key else None
+# Initialize instructor embeddings using the Hugging Face model
+# Lazy load or default to None if offline/unconfigured
+try:
+    instructor_embeddings = HuggingFaceInstructEmbeddings(
+        model_name="hkunlp/instructor-large"
+    )
+except Exception:
+    instructor_embeddings = None
+
+current_dir = os.path.dirname(os.path.abspath(__file__))
+vectordb_file_path = os.path.join(current_dir, "faiss_index")
 
 
 def create_vector_db():
     # Load data from FAQ sheet
-    loader = CSVLoader(file_path="dataset.csv", source_column="prompt")
+    dataset_path = os.path.join(current_dir, "..", "dataset", "dataset.csv")
+    if not os.path.exists(dataset_path):
+        dataset_path = "dataset.csv"
+    loader = CSVLoader(file_path=dataset_path, source_column="prompt")
     data = loader.load()
 
     # Create a FAISS instance for vector database from 'data'

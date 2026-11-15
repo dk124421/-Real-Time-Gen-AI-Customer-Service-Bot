@@ -13,8 +13,10 @@ from PIL import Image
 
 import google.generativeai as genai
 
-os.environ["GOOGLE_API_KEY"] = "AIzaSyB95qImrzm1mvtSS5-x564AiVdVJIt_17c"
-genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
+# Load API key safely from environment variable
+api_key = os.getenv("GOOGLE_API_KEY", "")
+if api_key:
+    genai.configure(api_key=api_key)
 
 ## Function to load OpenAI model and get respones
 

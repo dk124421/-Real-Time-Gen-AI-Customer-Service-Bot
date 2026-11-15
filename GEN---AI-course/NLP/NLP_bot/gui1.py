@@ -1,3 +1,4 @@
+import os
 import tkinter as tk
 from tkinter import scrolledtext, ttk, messagebox
 import random
@@ -65,14 +66,20 @@ class ChatbotGUI:
 
     def load_chatbot_data(self):
         self.lemmatizer = WordNetLemmatizer()
-        self.intents = json.loads(
-            open(
-                r"D:\ASLI\Downloads\create_chatbot_using_python-main\create_chatbot_using_python-main\intents.json"
-            ).read()
-        )
-        self.words = pickle.load(open("words.pkl", "rb"))
-        self.classes = pickle.load(open("classes.pkl", "rb"))
-        self.model = load_model("chatbot_model.h5")
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        intents_path = os.path.join(current_dir, "Data", "intents.json")
+        if not os.path.exists(intents_path):
+            intents_path = os.path.join(current_dir, "intents.json")
+        with open(intents_path, "r", encoding="utf-8") as f:
+            self.intents = json.load(f)
+
+        words_path = os.path.join(current_dir, "words.pkl")
+        classes_path = os.path.join(current_dir, "classes.pkl")
+        model_path = os.path.join(current_dir, "chatbot_model.h5")
+
+        self.words = pickle.load(open(words_path, "rb"))
+        self.classes = pickle.load(open(classes_path, "rb"))
+        self.model = load_model(model_path)
 
     def send_message(self):
         user_message = self.user_input.get()
