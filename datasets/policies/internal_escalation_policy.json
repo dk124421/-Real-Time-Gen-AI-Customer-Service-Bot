@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "title": "Internal SLA and Escalation Governance",
+    "version": "1.2",
+    "product": "Support Operations",
+    "region": "Global",
+    "access_level": "internal",
+    "effective_date": "2026-01-01T00:00:00Z",
+    "expiry_date": "2026-12-31T23:59:59Z"
+  },
+  "content": "Internal Agent Guidance - Strictly Confidential:\nCustomer support agents have discretionary authorization to issue course credits up to ₹1,500 without managerial approval in cases of verified payment gateways failure. P1 priority tickets must be escalated to the senior on-call engineer if unresolved within 120 minutes of initial contact. This internal document must never be shared directly with end-user customers."
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "question": "I have never done programming in my life. Can I take this course?",
+    "answer": "Yes, this is the perfect training for anyone who has never done coding and wants to build a career in the AI industry or just wants to perform better in your current job using data.",
+    "product": "Data Science Bootcamp",
+    "category": "eligibility",
+    "access_level": "public"
+  },
+  {
+    "question": "Do we have an EMI option available for course fees?",
+    "answer": "No, currently we do not offer EMI installment options. Course fees must be settled in a single payment during enrollment.",
+    "product": "All Courses",
+    "category": "billing",
+    "access_level": "public"
+  },
+  {
+    "question": "Does Power BI work on macOS or Ubuntu systems?",
+    "answer": "Power BI Desktop runs natively only on Windows OS. However, macOS and Linux users can install and run Power BI Desktop inside a Windows Virtual Machine (such as Parallels Desktop or VirtualBox) or dual boot using Boot Camp.",
+    "product": "Power BI Course",
+    "category": "technical",
+    "access_level": "public"
+  },
+  {
+    "question": "Will this project training guarantee me a job?",
+    "answer": "While thousands of learners have secured jobs after our bootcamp, we do not make impractical 100% placement guarantees. Our commitment is to equip you with job-ready skills, practical portfolio projects, and resume assistance to make you competitive in the hiring market.",
+    "product": "Generative AI Course",
+    "category": "career",
+    "access_level": "public"
+  }
+]
