@@ -180,3 +180,4 @@ def test_cosine_similarity():
 def test_cosine_similarity_dimension_mismatch():
     with pytest.raises(ValueError, match="Vector dimension mismatch"):
         EmbeddingEngine.cosine_similarity([1.0, 0.0], [1.0, 0.0, 0.0])
+
