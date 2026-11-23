@@ -19,6 +19,7 @@ class IngestionReport:
     filename: str
     status: str  # PROCESSED, DUPLICATE, QUARANTINED, FAILED
     action: str  # NEW, MODIFIED, SKIPPED, QUARANTINED
+    document_id: Optional[str] = None
     version_tag: Optional[str] = None
     file_hash: str = ""
     chunk_count: int = 0
@@ -64,6 +65,7 @@ class IngestionPipeline:
                 filename=path.name,
                 status="DUPLICATE",
                 action="SKIPPED",
+                document_id=doc_record.id if doc_record else None,
                 version_tag=doc_version.version_tag if doc_version else None,
                 file_hash=val_result.file_hash,
                 message="Exact content hash matches active document; ingestion skipped.",
@@ -83,6 +85,7 @@ class IngestionPipeline:
                 filename=path.name,
                 status="PROCESSED",
                 action=action,
+                document_id=doc_record.id if doc_record else None,
                 version_tag=doc_version.version_tag if doc_version else None,
                 file_hash=val_result.file_hash,
                 chunk_count=len(chunks),
