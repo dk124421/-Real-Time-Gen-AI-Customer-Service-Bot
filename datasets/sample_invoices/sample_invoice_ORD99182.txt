@@ -1,0 +1,9 @@
+TAX INVOICE
+Nullclass E-Learning Platforms Pvt Ltd
+Invoice Number: ORD-99182
+Date: 2026-11-10
+Customer: Jane Doe
+Product: Data Science Bootcamp
+Total Amount: ₹4,999.00
+Payment Method: Online UPI
+Status: Paid

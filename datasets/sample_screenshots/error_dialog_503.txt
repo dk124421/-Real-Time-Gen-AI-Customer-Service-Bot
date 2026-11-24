@@ -1,0 +1,6 @@
+APPLICATION ERROR DIALOG
+Failed to synchronize course video lectures.
+Error Code: ERR-503-GATEWAY
+Date: 2026-11-12
+Product: Generative AI Course
+Status: Connection Terminated
