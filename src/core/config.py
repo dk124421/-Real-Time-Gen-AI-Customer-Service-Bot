@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     business_hours_start: str = "09:00"
     business_hours_end: str = "18:00"
     business_days: Union[List[int], str] = [0, 1, 2, 3, 4]  # Monday=0, Friday=4
+    configured_holidays: Union[List[str], str] = []  # List of "YYYY-MM-DD" holiday strings
     sla_warning_threshold: float = 0.75
     sla_p1_hours: float = 2.0
     sla_p2_hours: float = 6.0
@@ -95,6 +96,13 @@ class Settings(BaseSettings):
     def parse_business_days(cls, v):
         if isinstance(v, str):
             return [int(x.strip()) for x in v.split(",") if x.strip()]
+        return v
+
+    @field_validator("configured_holidays", mode="before")
+    @classmethod
+    def parse_holidays(cls, v):
+        if isinstance(v, str):
+            return [x.strip() for x in v.split(",") if x.strip()]
         return v
 
     @field_validator("supported_languages", mode="before")
