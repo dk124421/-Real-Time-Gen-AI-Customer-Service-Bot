@@ -1,0 +1,95 @@
+{
+  "description": "Multilingual customer messages annotated across 6 sentiment classes in English, Spanish, French, and Hindi/Hinglish.",
+  "samples": [
+    {
+      "language": "en",
+      "sentiment": "positive",
+      "text": "Thank you so much, the tutorial was very helpful and resolved my issue!"
+    },
+    {
+      "language": "en",
+      "sentiment": "neutral",
+      "text": "Could you please clarify how many hours are required for the bootcamp?"
+    },
+    {
+      "language": "en",
+      "sentiment": "negative",
+      "text": "I am disappointed with the video resolution in module 3, it is blurry."
+    },
+    {
+      "language": "en",
+      "sentiment": "frustrated",
+      "text": "How many times do I have to submit this? Nobody answers and I am sick of waiting!"
+    },
+    {
+      "language": "en",
+      "sentiment": "urgent",
+      "text": "URGENT! My final project deadline is in two hours, please unlock the submission portal!"
+    },
+    {
+      "language": "en",
+      "sentiment": "sarcastic",
+      "text": "Oh wonderful, another broken link, stellar service as always!"
+    },
+    {
+      "language": "es",
+      "sentiment": "positive",
+      "text": "¡Muchas gracias! El soporte técnico fue excelente y muy rápido."
+    },
+    {
+      "language": "es",
+      "sentiment": "frustrated",
+      "text": "Llevo días esperando y nadie responde, una vergüenza de atención."
+    },
+    {
+      "language": "es",
+      "sentiment": "urgent",
+      "text": "¡Es muy urgente! Necesito descargar mi certificado ahora mismo."
+    },
+    {
+      "language": "es",
+      "sentiment": "sarcastic",
+      "text": "Qué maravilla, otra vez caído el portal, un servicio impecable."
+    },
+    {
+      "language": "fr",
+      "sentiment": "positive",
+      "text": "Merci beaucoup pour votre aide précieuse, problème résolu !"
+    },
+    {
+      "language": "fr",
+      "sentiment": "frustrated",
+      "text": "Combien de fois dois-je le répéter ? J'en ai marre de cette incompétence !"
+    },
+    {
+      "language": "fr",
+      "sentiment": "urgent",
+      "text": "C'est très urgent, mon examen commence dans une heure, débloquez mon compte !"
+    },
+    {
+      "language": "fr",
+      "sentiment": "sarcastic",
+      "text": "Quel service fantastique, rien ne marche comme d'habitude."
+    },
+    {
+      "language": "hi",
+      "sentiment": "positive",
+      "text": "Bahut badhiya support mila, dhanyawad aapka!"
+    },
+    {
+      "language": "hi",
+      "sentiment": "frustrated",
+      "text": "Kitni baar bolu, koi sunta hi nahi, bilkul bakwas service hai!"
+    },
+    {
+      "language": "hi",
+      "sentiment": "urgent",
+      "text": "Jaldi karo, turant abhi chahiye emergency hai exam ke liye!"
+    },
+    {
+      "language": "hi",
+      "sentiment": "sarcastic",
+      "text": "Wah kya service hai, paise le liye aur course access gayab!"
+    }
+  ]
+}
