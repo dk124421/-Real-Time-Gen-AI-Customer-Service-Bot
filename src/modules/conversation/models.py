@@ -1,6 +1,7 @@
-"""Data models for multilingual processing, code-switching, entity invariance, and multi-requests."""
+"""Data models for multilingual processing, code-switching, entity invariance, multi-requests, and session context."""
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
@@ -75,3 +76,56 @@ class ProcessedMessage:
             "has_correction": self.correction.has_correction if self.correction else False,
             "intent_confidence": round(self.intent_confidence, 4),
         }
+
+
+@dataclass
+class ContextMessage:
+    """A single turn retained in a session's conversation context window."""
+    role: str  # "user", "assistant", "system"
+    content: str
+    language: str
+    timestamp: datetime
+    entities: Dict[str, str] = field(default_factory=dict)
+    sentiment: str = "neutral"
+
+
+@dataclass
+class SessionContextState:
+    """Isolated conversation state for a single customer session."""
+    session_id: str
+    customer_id: str
+    language: str = "en"
+    is_active: bool = True
+    messages: List[ContextMessage] = field(default_factory=list)
+    tracked_entities: Dict[str, str] = field(default_factory=dict)
+    summary: Optional[str] = None
+    restored_from_session_id: Optional[str] = None
+    created_at: Optional[datetime] = None
+    last_activity_at: Optional[datetime] = None
+    ended_at: Optional[datetime] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Convert session context state to dictionary."""
+        return {
+            "session_id": self.session_id,
+            "customer_id": self.customer_id,
+            "language": self.language,
+            "is_active": self.is_active,
+            "message_count": len(self.messages),
+            "tracked_entities": dict(self.tracked_entities),
+            "summary": self.summary,
+            "restored_from_session_id": self.restored_from_session_id,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "last_activity_at": self.last_activity_at.isoformat() if self.last_activity_at else None,
+            "ended_at": self.ended_at.isoformat() if self.ended_at else None,
+        }
+
+
+@dataclass
+class SessionResumeResult:
+    """Result of starting or resuming a customer session."""
+    session: SessionContextState
+    status: str  # "NEW_SESSION", "RESUMED_ACTIVE", "RESTORED_WITH_SUMMARY", "EXPIRED_NEW_SESSION"
+    restored_summary: Optional[str] = None
+    previous_session_id: Optional[str] = None
+    notification_message: Optional[str] = None
