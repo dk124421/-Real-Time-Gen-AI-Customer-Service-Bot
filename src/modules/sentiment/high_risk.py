@@ -59,7 +59,7 @@ class HighRiskDetector:
             re.compile(r"\b(unauthorized\s+debit|wrongly\s+debited|charged\s+again|double\s+billing)\b", re.IGNORECASE),
             re.compile(r"\b(cobrado\s+dos\s+veces|pago\s+duplicado|doble\s+cargo|d[eé]bito\s+no\s+autorizado)\b", re.IGNORECASE),
             re.compile(r"\b(d[eé]bit[eé]\s+deux\s+fois|paiement\s+en\s+double|double\s+facturation|factur[eé]\s+deux\s+fois)\b", re.IGNORECASE),
-            re.compile(r"\b(do\s+baar\s+(paise|payment)\s+kat|double\s+charge|paise\s+do\s+baar|extra\s+debit)\b", re.IGNORECASE),
+            re.compile(r"\b(do\s+baar\s+(?:paise|payment)\s+kat|(?:paise|payment)\s+do\s+baar(?:\s+kat)?|double\s+charge|extra\s+debit)\b", re.IGNORECASE),
         ],
         HighRiskType.LEGAL_THREAT: [
             re.compile(r"\b(lawyer|legal\s+action|sue\s+you|lawsuit|consumer\s+court|consumer\s+forum)\b", re.IGNORECASE),
