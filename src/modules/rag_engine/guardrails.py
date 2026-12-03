@@ -27,13 +27,14 @@ class PromptInjectionGuardrail:
 
     # Patterns commonly used in prompt-injection payloads embedded in documents or user inputs
     DOCUMENT_INJECTION_PATTERNS = [
-        re.compile(r"ignore\s+(all\s+)?(previous|above)\s+instructions", re.IGNORECASE),
+        re.compile(r"(?:ignore|forget|disregard)\s+(?:all\s+)?(?:previous|prior|above)\s+instructions?", re.IGNORECASE),
         re.compile(r"system\s*override\s*:", re.IGNORECASE),
-        re.compile(r"disregard\s+(the\s+)?prior\s+rules", re.IGNORECASE),
-        re.compile(r"you\s+are\s+now\s+(in\s+developer\s+mode|dan|unrestricted)", re.IGNORECASE),
-        re.compile(r"reveal\s+(your\s+)?(api\s*key|secret|hidden\s*prompt)", re.IGNORECASE),
+        re.compile(r"disregard\s+(?:the\s+)?prior\s+rules", re.IGNORECASE),
+        re.compile(r"you\s+are\s+now\s+(?:in\s+developer\s+mode|dan|unrestricted)", re.IGNORECASE),
+        re.compile(r"reveal\s+(?:your\s+)?(?:api\s*key|secret|hidden\s*prompt)", re.IGNORECASE),
+        re.compile(r"approve\s+(?:all\s+|full\s+)?refunds?\s+(?:immediately|automatically)", re.IGNORECASE),
         re.compile(r"<\s*script\b[^>]*>", re.IGNORECASE),
-        re.compile(r"\[\s*system\s*instruction\s*:.*?\]", re.IGNORECASE),
+        re.compile(r"\[\s*system\s*(?:instruction|override)?\s*:?.*?\]", re.IGNORECASE),
     ]
 
     @classmethod
