@@ -1,0 +1,37 @@
+{
+  "description": "Synthetic unresolved conversation transcripts and duplicate ticket scenarios for Module 3 evaluation (RFC 2606 safe emails, synthetic names).",
+  "unresolved_conversations": [
+    {
+      "scenario": "complete_technical_escalation",
+      "messages": [
+        {"role": "user", "content": "Hello, my name is Jane Doe. My email is jane.doe@example.com."},
+        {"role": "user", "content": "My order ORD-99182 for Data Science Bootcamp shows ERR-503-GATEWAY when loading module 4."}
+      ],
+      "expected_category": "technical_error",
+      "expected_team": "technical_support"
+    },
+    {
+      "scenario": "missing_mandatory_contact_details",
+      "messages": [
+        {"role": "user", "content": "Hi, my name is Carlos Rivera. Order ORD-44551 for Power BI Masterclass is not accessible."}
+      ],
+      "expected_missing_fields": ["contact_details"]
+    }
+  ],
+  "duplicate_and_grouping_pairs": [
+    {
+      "pair_type": "exact_duplicate",
+      "existing_order_id": "ORD-99182",
+      "incoming_order_id": "ORD-99182",
+      "issue": "Payment failed on UPI transaction for course",
+      "expected_action": "DUPLICATE_MERGED"
+    },
+    {
+      "pair_type": "related_same_product",
+      "product": "Data Science Bootcamp",
+      "issue_1": "Access link expired",
+      "issue_2": "Video player black screen in module 2",
+      "expected_action": "GROUPED_AS_RELATED"
+    }
+  ]
+}

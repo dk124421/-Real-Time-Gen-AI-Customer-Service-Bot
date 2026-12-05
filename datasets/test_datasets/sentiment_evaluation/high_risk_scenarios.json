@@ -1,0 +1,39 @@
+{
+  "description": "Synthetic multilingual high-risk escalation evaluation scenarios (calm & urgent variants, zero real PII).",
+  "scenarios": [
+    {
+      "id": "HR-01",
+      "language": "en",
+      "tone": "calm",
+      "text": "Good morning. I noticed that my card was charged twice for order ORD-12345. Thank you for your help.",
+      "expected_risk_type": "duplicate_payment",
+      "expected_calm": true,
+      "expected_priority": "P1"
+    },
+    {
+      "id": "HR-02",
+      "language": "en",
+      "tone": "urgent",
+      "text": "Someone unauthorized logged into my account and changed my password!",
+      "expected_risk_type": "account_compromise",
+      "expected_priority": "P1"
+    },
+    {
+      "id": "HR-03",
+      "language": "hi",
+      "tone": "frustrated",
+      "text": "Mera payment do baar kat gaya ORD-99182 ke liye Data Science Bootcamp par!",
+      "expected_risk_type": "duplicate_payment",
+      "expected_priority": "P1"
+    },
+    {
+      "id": "HR-04",
+      "language": "en",
+      "tone": "calm",
+      "text": "Good afternoon. I politely inform you that my lawyer will send a legal notice regarding my refund.",
+      "expected_risk_type": "legal_threat",
+      "expected_calm": true,
+      "expected_priority": "P1"
+    }
+  ]
+}
