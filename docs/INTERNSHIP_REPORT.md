@@ -2,7 +2,7 @@
 ## Real-Time Gen AI Customer Service Bot
 
 **Candidate:** Tanisha Soni  
-**Repository:** `https://github.com/tanishasoni2414-dev/-Real-Time-Gen-AI-Customer-Service-Bot.git`  
+**Repository:** `https://github.com/dk124421/-Real-Time-Gen-AI-Customer-Service-Bot.git`  
 **Submission Deadline:** 16 December 2026  
 
 ---
@@ -66,9 +66,9 @@ See [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) and [`docs/DATABASE_SCHEMA.md`](DA
 
 ## 5. Submission Readiness Summary
 
-- **Code, Tests & Documentation:** Complete and committed locally across all 19 milestones; `README.md`, `requirements.txt`, `.env.example`, `docs/API_DOCUMENTATION.md`, `docs/DATABASE_SCHEMA.md`, `docs/TEST_RESULTS.md`, `DEMO_VIDEO_SCRIPT.md`, and `FINAL_SUBMISSION_CHECKLIST.md` verified.
+- **Code, Tests & Documentation:** Complete, verified (`206/206` tests), and pushed to `https://github.com/dk124421/-Real-Time-Gen-AI-Customer-Service-Bot.git`; `README.md`, `requirements.txt`, `.env.example`, `docs/API_DOCUMENTATION.md`, `docs/DATABASE_SCHEMA.md`, `docs/TEST_RESULTS.md`, `DEMO_VIDEO_SCRIPT.md`, and `FINAL_SUBMISSION_CHECKLIST.md` verified.
 - **Manual Final Actions Required Before 16 December 2026:**
-  1. Push local `main` commits to `https://github.com/tanishasoni2414-dev/-Real-Time-Gen-AI-Customer-Service-Bot.git` with repository collaborator/owner credentials.
+  1. Verify Public (or mentor read) visibility on `https://github.com/dk124421/-Real-Time-Gen-AI-Customer-Service-Bot.git`.
   2. Upload `datasets/` to Google Drive (View-only link) and record the verified URL.
   3. Record and upload the 2–5 minute demo video following `DEMO_VIDEO_SCRIPT.md`.
   4. Enter the WhatsApp-active `+91 XXXXXXXXXX` contact number manually in the internship portal (kept out of source code).

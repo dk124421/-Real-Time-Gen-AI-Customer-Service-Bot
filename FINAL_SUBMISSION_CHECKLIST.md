@@ -3,7 +3,7 @@
 
 **Candidate Name:** Tanisha Soni  
 **Target Deadline:** 16 December 2026 (Strict One-Time Submission)  
-**Repository:** https://github.com/tanishasoni2414-dev/-Real-Time-Gen-AI-Customer-Service-Bot.git  
+**Repository:** https://github.com/dk124421/-Real-Time-Gen-AI-Customer-Service-Bot.git  
 
 ---
 
@@ -32,8 +32,8 @@
 - [x] **Architecture documentation completed.** (`docs/ARCHITECTURE.md`)
 - [x] **API documentation completed where applicable.** (`docs/API_DOCUMENTATION.md`)
 - [x] **Database documentation completed.** (`docs/DATABASE_SCHEMA.md` and `docs/ARCHITECTURE.md`)
-- [ ] **Existing GitHub repository updated (pushed to remote).** *(Local `main` has all commits ready; remote push requires repository owner / collaborator access from `tanishasoni2414-dev` — current machine user `dk124421` receives HTTP 403).*
-- [x] **GitHub repository URL verified.** (`https://github.com/tanishasoni2414-dev/-Real-Time-Gen-AI-Customer-Service-Bot.git`)
+- [x] **Existing GitHub repository updated (pushed to remote).** (Pushed cleanly to `origin/main` at `https://github.com/dk124421/-Real-Time-Gen-AI-Customer-Service-Bot.git`)
+- [x] **GitHub repository URL verified.** (`https://github.com/dk124421/-Real-Time-Gen-AI-Customer-Service-Bot.git`)
 - [x] **Dataset folder organised.** (`datasets/` with all 9 required subdirectories populated safely)
 - [ ] **Google Drive folder uploaded and accessible.** (Link: `[ENTER_GOOGLE_DRIVE_LINK_HERE]` — manual upload and public View-only share verification required)
 - [x] **Dataset sources documented.** (`datasets/README.md` and `docs/DATASETS_PLAN.md`)
