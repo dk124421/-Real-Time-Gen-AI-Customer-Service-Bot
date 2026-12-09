@@ -202,6 +202,14 @@ class EvidenceExtractor:
         for prod in cls.KNOWN_PRODUCTS:
             if prod.lower() in text_lower:
                 return prod
+
+        # Fallback for OCR-collapsed whitespace and common I/l glyph confusion
+        compact_text = re.sub(r"[^a-z0-9]", "", text_lower)
+        compact_ocr_norm = compact_text.replace("generativeal", "generativeai")
+        for prod in cls.KNOWN_PRODUCTS:
+            compact_prod = re.sub(r"[^a-z0-9]", "", prod.lower())
+            if compact_prod in compact_text or compact_prod in compact_ocr_norm:
+                return prod
         return None
 
     @classmethod

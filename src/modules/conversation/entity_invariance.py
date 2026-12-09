@@ -28,6 +28,10 @@ class EntityInvarianceProtector:
         re.compile(r"\b[\d,]+(?:\.\d{1,2})?\s*(?:₹|Rs\.?|INR|\$|USD|EUR|€)\b", re.IGNORECASE),
     ]
     EMAIL_PATTERN = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,7}\b")
+    NAME_PATTERNS = [
+        re.compile(r"(?:[Mm]y\s+[Nn]ame\s+is|[Ii]\s+am|[Tt]his\s+is)\s+([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)+)"),
+        re.compile(r"(?:[Cc]ustomer(?:\s*[Nn]ame)?|[Nn]ame)\s*[:=]\s*([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)+)"),
+    ]
     PHONE_PATTERNS = [
         re.compile(r"(?:\+91[-\s]?)?[6-9]\d{9}\b"),
         re.compile(r"(?:\+1[-\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b"),
@@ -56,6 +60,14 @@ class EntityInvarianceProtector:
             val = match.group(0)
             token = replace_with_token(val)
             protected_text = protected_text.replace(val, token, 1)
+
+        # 1b. Protect Customer Names
+        for pat in cls.NAME_PATTERNS:
+            for match in list(pat.finditer(protected_text)):
+                val = match.group(1).strip()
+                if "__ENTITY_" not in val and len(val.split()) >= 2:
+                    token = replace_with_token(val)
+                    protected_text = protected_text.replace(val, token, 1)
 
         # 2. Protect Products (Sort by descending length to match longest titles first)
         for prod in sorted(cls.PRODUCT_CATALOG, key=len, reverse=True):

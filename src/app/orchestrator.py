@@ -3,7 +3,9 @@
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+import re
 import time
+import dateutil.parser
 from typing import Any, Dict, List, Optional, Union
 import logging
 
@@ -11,7 +13,8 @@ from sqlalchemy.orm import Session
 
 from src.core.config import get_settings
 from src.core.database import DocumentRecord, TicketRecord
-from src.core.security import mask_sensitive_data
+from src.core.security import mask_sensitive_data, scan_prompt_injection
+from src.modules.rag_engine.guardrails import REFUSAL_SECURITY_BLOCK
 from src.core.telemetry import telemetry
 from src.modules.conversation.models import ProcessedMessage, SessionResumeResult
 from src.modules.conversation.session_manager import SessionManager
@@ -166,9 +169,9 @@ class CustomerServiceOrchestrator:
         ]
 
     def _bootstrap_default_knowledge_base(self):
-        """Load curated policies and FAQs from datasets/ into the active VectorStore."""
+        """Load curated policies, FAQs, handbooks, and troubleshooting guides into the active VectorStore."""
         chunker = TextChunker(chunk_size=500, chunk_overlap=50)
-        for sub in ["policies", "product_faqs"]:
+        for sub in ["policies", "product_faqs", "documents", "troubleshooting_guides"]:
             target = self.settings.base_dir / "datasets" / sub
             if target.exists():
                 try:
@@ -178,6 +181,46 @@ class CustomerServiceOrchestrator:
                         self.vector_store.add_chunks(chunks)
                 except Exception as ex:
                     logger.warning("Failed bootstrapping dataset dir %s: %s", target, ex)
+
+    @staticmethod
+    def _detect_historical_date_from_query(message: str) -> Optional[datetime]:
+        """Extract an explicit past date when the customer asks a historical policy question."""
+        if not message:
+            return None
+        lower_msg = message.lower()
+        historical_cues = ("was", "were", "historical", "previously", "back in", "older policy", "earlier policy")
+        has_cue = any(re.search(r"\b" + re.escape(c) + r"\b", lower_msg) for c in historical_cues)
+
+        # Match YYYY-MM-DD or Month DD, YYYY
+        iso_match = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", message)
+        if iso_match:
+            try:
+                parsed = dateutil.parser.isoparse(iso_match.group(1)).replace(tzinfo=timezone.utc)
+                if has_cue or parsed.year < datetime.now(timezone.utc).year:
+                    return parsed
+            except Exception:
+                pass
+
+        month_match = re.search(
+            r"\b((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+20\d{2})\b",
+            message,
+            re.IGNORECASE,
+        )
+        if month_match:
+            try:
+                parsed = dateutil.parser.parse(month_match.group(1)).replace(tzinfo=timezone.utc)
+                if has_cue or parsed.year < datetime.now(timezone.utc).year:
+                    return parsed
+            except Exception:
+                pass
+
+        year_match = re.search(r"\b(?:in|during|for)\s+(20\d{2})\b", lower_msg)
+        if year_match and has_cue:
+            yr = int(year_match.group(1))
+            if yr < datetime.now(timezone.utc).year:
+                return datetime(yr, 6, 15, tzinfo=timezone.utc)
+
+        return None
 
     def handle_chat_message(
         self,
@@ -202,6 +245,35 @@ class CustomerServiceOrchestrator:
             db_session=db_session,
         )
         sid = resume_res.session.session_id
+
+        # 1b. Early Prompt-Injection Defense (before escalation/ticket creation or RAG execution)
+        is_attack, attack_reason = scan_prompt_injection(message)
+        if is_attack:
+            if db_session is not None:
+                telemetry.log_audit_event(
+                    db=db_session,
+                    event_type="PROMPT_INJECTION_BLOCKED",
+                    severity="warning",
+                    details={"customer_id": customer_id, "session_id": sid, "reason": attack_reason},
+                )
+            elapsed = time.perf_counter() - start_perf
+            telemetry.record_request(latency_seconds=elapsed, is_failure=True, confidence=0.0)
+            return ChatTurnResult(
+                session_id=sid,
+                customer_id=customer_id,
+                session_status=resume_res.session_status if hasattr(resume_res, "session_status") else resume_res.status,
+                reply_text=REFUSAL_SECURITY_BLOCK,
+                language=resume_res.session.language or "en",
+                is_code_switched=False,
+                sentiment="neutral",
+                sentiment_confidence=1.0,
+                rag_confidence=0.0,
+                is_refusal=True,
+                is_escalated=False,
+                escalation_details={"is_escalated": False, "blocked_by_security": True},
+                preserved_entities=dict(resume_res.session.tracked_entities),
+                latency_seconds=round(elapsed, 4),
+            )
 
         # Initialize per-session sentiment history if needed
         if sid not in self._session_sentiment_trackers:
@@ -295,12 +367,20 @@ class CustomerServiceOrchestrator:
             )
 
         # 7. Grounded RAG Answer with Temporal & RBAC Filtering
+        eff_is_historical = is_historical
+        eff_target_date = target_date
+        if not eff_is_historical and eff_target_date is None:
+            detected_hist_dt = self._detect_historical_date_from_query(message)
+            if detected_hist_dt is not None:
+                eff_is_historical = True
+                eff_target_date = detected_hist_dt
+
         rag_query = processed.normalized_text or message
         rag_res: AssistantResponse = self.assistant.answer_question(
             query=rag_query,
             user_role=user_role,
-            target_date=target_date,
-            is_historical=is_historical,
+            target_date=eff_target_date,
+            is_historical=eff_is_historical,
         )
 
         # 8. Policy-Safe Tone Modulation

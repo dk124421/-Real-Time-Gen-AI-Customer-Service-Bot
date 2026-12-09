@@ -97,8 +97,9 @@ class EvidenceGuardrail:
             content_words = query_words - stop_words
             if content_words:
                 combined_text = " ".join(r.text.lower() for r in search_results)
-                has_any_overlap = any(w in combined_text for w in content_words)
-                if not has_any_overlap:
+                matched = [w for w in content_words if w in combined_text]
+                overlap_ratio = len(matched) / len(content_words)
+                if not matched or (len(content_words) >= 3 and overlap_ratio < 0.35):
                     return False, "INSUFFICIENT_EVIDENCE"
 
         return True, None

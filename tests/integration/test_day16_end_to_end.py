@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from src.app.api.main import app, get_orchestrator
 from src.app.orchestrator import CustomerServiceOrchestrator
+from src.core.config import get_settings
 from src.core.database import AuditLog, Base, TicketRecord, get_db
 
 
@@ -190,9 +191,11 @@ def test_fastapi_endpoints_flow(api_client: TestClient, tmp_path):
     assert session_id is not None
     assert chat_data["preserved_entities"]["order_id"] == "ORD-44551"
 
-    # 3. Convert Session to Ticket Endpoint
+    # 3. Convert Session to Ticket Endpoint (agent/admin authorized)
+    admin_headers = {"X-API-Key": get_settings().admin_api_key}
     r_ticket = api_client.post(
         "/api/v1/tickets/from-session",
+        headers=admin_headers,
         json={"session_id": session_id, "force_defaults": True},
     )
     assert r_ticket.status_code == 200
@@ -200,8 +203,8 @@ def test_fastapi_endpoints_flow(api_client: TestClient, tmp_path):
     assert ticket_data["status"] == "CREATED"
     assert ticket_data["ticket_number"].startswith("TICK-")
 
-    # 4. List Tickets Endpoint
-    r_list = api_client.get("/api/v1/tickets")
+    # 4. List Tickets Endpoint (agent/admin authorized)
+    r_list = api_client.get("/api/v1/tickets", headers=admin_headers)
     assert r_list.status_code == 200
     tickets = r_list.json()
     assert any(t["ticket_number"] == ticket_data["ticket_number"] for t in tickets)
@@ -220,8 +223,8 @@ def test_fastapi_endpoints_flow(api_client: TestClient, tmp_path):
     assert up_data["status"] == "COMPLETED"
     assert up_data["extracted_evidence"]["order_id"] == "ORD-44551"
 
-    # 6. Telemetry & Audit Metrics Endpoint
-    r_metrics = api_client.get("/api/v1/metrics")
+    # 6. Telemetry & Audit Metrics Endpoint (agent/admin authorized)
+    r_metrics = api_client.get("/api/v1/metrics", headers=admin_headers)
     assert r_metrics.status_code == 200
     assert r_metrics.json()["telemetry"]["total_requests"] >= 1
 

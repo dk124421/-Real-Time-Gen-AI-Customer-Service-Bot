@@ -1,7 +1,9 @@
 """Security utilities: PII masking, prompt-injection defense, and RBAC."""
 
+import hmac
+from pathlib import Path
 import re
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple, Union
 
 # Compiled Regular Expressions for Sensitive Data Scrubbing
 PATTERNS: Dict[str, re.Pattern] = {
@@ -21,7 +23,7 @@ PATTERNS: Dict[str, re.Pattern] = {
     "ssn": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
     # API Keys / Token patterns
     "api_key": re.compile(
-        r"\b(?:AIza[0-9A-Za-z-_]{35}|sk-[a-zA-Z0-9]{32,}|ghp_[0-9a-zA-Z]{36})\b"
+        r"\b(?:AIza[0-9A-Za-z_-]{30,50}|sk-[A-Za-z0-9_-]{20,}|ghp_[0-9A-Za-z]{30,})\b"
     ),
     # Bank Account numbers (explicitly labeled)
     "bank_account": re.compile(
@@ -107,5 +109,54 @@ def check_access_permission(user_role: str, document_access_level: str) -> bool:
       - 'agent': public, internal
       - 'admin': public, internal, confidential
     """
-    allowed_levels = ROLE_ACCESS_HIERARCHY.get(user_role.lower(), ["public"])
-    return document_access_level.lower() in allowed_levels
+    role_key = (user_role or "customer").strip().lower()
+    level_key = (document_access_level or "public").strip().lower()
+    allowed_levels = ROLE_ACCESS_HIERARCHY.get(role_key, ["public"])
+    return level_key in allowed_levels
+
+
+def resolve_api_key_role(
+    api_key: Optional[str], agent_key: str, admin_key: str
+) -> Optional[str]:
+    """Authenticate an X-API-Key header using constant-time comparison."""
+    if not api_key:
+        return None
+    if admin_key and hmac.compare_digest(api_key, admin_key):
+        return "admin"
+    if agent_key and hmac.compare_digest(api_key, agent_key):
+        return "agent"
+    return None
+
+
+ROLE_RANK = {
+    "customer": 1,
+    "agent": 2,
+    "admin": 3,
+}
+
+
+def is_role_authorized(caller_role: str, required_role: str) -> bool:
+    """Return True if caller_role meets or exceeds required_role in the RBAC hierarchy."""
+    return ROLE_RANK.get(caller_role.lower(), 0) >= ROLE_RANK.get(required_role.lower(), 99)
+
+
+def sanitize_upload_filename(filename: Optional[str]) -> str:
+    """Strip directories, null bytes, and unsafe characters from an uploaded filename."""
+    raw_name = Path((filename or "upload.bin").replace("\x00", "")).name
+    cleaned = re.sub(r"[^A-Za-z0-9._-]", "_", raw_name).lstrip(".")
+    return cleaned or "upload.bin"
+
+
+def resolve_safe_path(raw_path: Union[str, Path], allowed_roots: Sequence[Path]) -> Path:
+    """Resolve a path and enforce containment within at least one permitted root directory."""
+    raw_str = str(raw_path).replace("\x00", "").strip()
+    if not raw_str:
+        raise ValueError("Empty path is not permitted.")
+
+    candidate = Path(raw_str).resolve()
+    for root in allowed_roots:
+        resolved_root = Path(root).resolve()
+        if candidate.is_relative_to(resolved_root):
+            return candidate
+
+    raise PermissionError("Access denied: requested file path is outside permitted directories.")

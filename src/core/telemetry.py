@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
 
 from src.core.database import AuditLog
+from src.core.security import mask_sensitive_data
 
 logger = logging.getLogger("telemetry")
 
@@ -80,7 +81,8 @@ class TelemetryTracker:
         details: Optional[Dict[str, Any]] = None,
     ) -> AuditLog:
         """Persist a structured audit event to the database."""
-        details_str = json.dumps(details or {}, default=str)
+        raw_details = json.dumps(details or {}, default=str)
+        details_str = mask_sensitive_data(raw_details)
         audit_entry = AuditLog(
             event_type=event_type,
             severity=severity,

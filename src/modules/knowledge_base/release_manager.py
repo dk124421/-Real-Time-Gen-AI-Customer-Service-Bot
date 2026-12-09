@@ -66,9 +66,26 @@ class ReleaseManager:
                 message=ingest_rep.message,
             )
 
-        # 2. Stage Chunks in Vector Store Temporarily for Evaluation
+        # 2. Stage Chunks in Vector Store Temporarily for Evaluation (snapshotting prior entries for clean revert)
+        prior_entries_snapshot = {}
+        with self.vector_store._lock:
+            prior_keys = [
+                eid
+                for eid, entry in self.vector_store.entries.items()
+                if entry.metadata.get("filename") == file_path.name
+            ]
+            for eid in prior_keys:
+                prior_entries_snapshot[eid] = self.vector_store.entries.pop(eid)
+
         self.vector_store.add_chunks(ingest_rep.chunks)
+        staged_chunk_ids = [c.chunk_id for c in ingest_rep.chunks]
         retriever = RAGRetriever(vector_store=self.vector_store)
+
+        def _revert_vector_store():
+            with self.vector_store._lock:
+                for cid in staged_chunk_ids:
+                    self.vector_store.entries.pop(cid, None)
+                self.vector_store.entries.update(prior_entries_snapshot)
 
         # 3. Quality Gate Evaluation
         ver_tag = ingest_rep.version_tag or "v1.0"
@@ -81,8 +98,8 @@ class ReleaseManager:
         )
 
         if not q_result.passed:
-            # Revert staged chunks from vector store
-            # Reject update that degrades quality
+            # Revert staged chunks from vector store and restore previous version
+            _revert_vector_store()
             return ReleaseResult(
                 success=False,
                 status="REJECTED_QUALITY",
@@ -95,6 +112,7 @@ class ReleaseManager:
         # 4. Maintenance Window Gatekeeper
         in_window, window_msg = self.scheduler.check_maintenance_window_gate(simulate_window=simulate_window)
         if not in_window:
+            _revert_vector_store()
             return ReleaseResult(
                 success=False,
                 status="BLOCKED_WINDOW",
@@ -123,6 +141,7 @@ class ReleaseManager:
         )
 
         if health_rep.rollback_triggered:
+            _revert_vector_store()
             return ReleaseResult(
                 success=False,
                 status="ROLLED_BACK",

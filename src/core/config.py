@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     debug: bool = True
     log_level: str = "INFO"
     secret_key: str = "dev-insecure-secret-key-change-in-production"
+    require_api_auth: bool = True
+    agent_api_key: str = "dev-agent-key-change-me"
+    admin_api_key: str = "dev-admin-key-change-me"
 
     # --- Directories & Database ---
     base_dir: Path = Path(__file__).resolve().parent.parent.parent
